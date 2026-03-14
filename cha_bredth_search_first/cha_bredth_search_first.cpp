@@ -28,11 +28,15 @@ static vector<vector<string>> breadth_first_gen(const vector<string>& btree_node
 	int next_row_index = 1;
 	while (current_node_index < btree_nodes.size()) {
 		vector<string> row_nodes;
+		int indexed_node_count = 0;
 		for (; current_node_index < next_row_index && current_node_index < btree_nodes.size(); ++current_node_index) {
-			row_nodes.push_back(btree_nodes[current_node_index]);
+			if (btree_nodes[current_node_index] != "null") {
+				row_nodes.push_back(btree_nodes[current_node_index]);
+			}
+			++indexed_node_count;
 		}
 		res.push_back(row_nodes);
-		next_row_index += 2 * row_nodes.size();
+		next_row_index += 2 * indexed_node_count;
 	}
 	return res;
 }
@@ -48,15 +52,13 @@ static vector<vector<string>> breadth_first_gen_null_stripped(const vector<strin
 	int next_row_index = 1;
 	while (current_node_index < btree_nodes.size()) {
 		vector<string> row_nodes;
-		int nnull_node_count = 0;
 		for (; current_node_index < next_row_index && current_node_index < btree_nodes.size(); ++current_node_index) {
 			if (btree_nodes[current_node_index] != "null") {
-				++nnull_node_count;
+				row_nodes.push_back(btree_nodes[current_node_index]);
 			}
-			row_nodes.push_back(btree_nodes[current_node_index]);
 		}
 		res.push_back(row_nodes);
-		next_row_index += 2 * nnull_node_count;
+		next_row_index += 2 * row_nodes.size();
 	}
 	return res;
 }
@@ -67,18 +69,17 @@ static string stringify_breadth_first_search(const vector<vector<string>>& bread
 		return "[]";
 	}
 
-	string res = "[ ";
+	string res = "[";
 	for (vector<string> row : breadth_first_gen) {
 		res += "[";
 		for (string node : row) {
 			res += node + ",";
 		}
 		res.pop_back();
-		res += "], ";
+		res += "],";
 	}
 	res.pop_back();
-	res.pop_back();
-	res += " ]";
+	res += "]";
 	return res;
 }
 
@@ -89,45 +90,48 @@ static string stringify_breadth_first_search(const vector<vector<string>>& bread
 * twice the number of not 'null' nodes in the current row.
 */
 int main() {
+	
+	// Test 1: expected output = [[3],[9,20],[15,7],[2,4,6]]
 	string btree_root1 = "[3,9,20,null,null,15,7,null,null,null,null,2,4,null,6]";
-	string btree_root1_null_stripped = "[3,9,20,null,null,15,7,2,4,null,6]";
-	string btree_root2 = "[1]";
-	string btree_root3 = "[]";
-	
 	vector<string> res = tokenize_btree(btree_root1);
-	cout << "Input btree root: " << btree_root1 << '\n';
+	cout << "Input btree root:\t" << btree_root1 << '\n';
+
 	vector<vector<string>> gen_res = breadth_first_gen(res);
-	//cout << "\tBreadth first gen:\n";
-	//for (vector<string> target : gen_res) {
-	//	cout << "\t\t[";
-	//	for (string node : target) {
-	//		cout << node << ",";
-	//	}
-	//	cout << "\b]\n";
-	//}
-	cout << "Output: " << stringify_breadth_first_search(gen_res) << "\n\n";
+	string expected_output = "[[3],[9,20],[15,7],[2,4,6]]";
+	string output = stringify_breadth_first_search(gen_res);
+	cout << "Expected output:\t" << expected_output << "\nActual output:\t\t" << output << "\n" << "Match expected output:\t" << (output == expected_output ? "True" : "False") << "\n\n";
 	
-	cout << "Input btree root: " << btree_root1_null_stripped << '\n';
+
+	// Test 2: expected output = [[3],[9,20],[15,7],[2,4,6]]
+	string btree_root1_null_stripped = "[3,9,20,null,null,15,7,2,4,null,6]";
 	res = tokenize_btree(btree_root1_null_stripped);
-	gen_res = breadth_first_gen_null_stripped(res);
-	//cout << "\tBreadth first gen (null stripped):\n";
-	//for (vector<string> target : gen_res) {
-	//	cout << "\t\t[";
-	//	for (string node : target) {
-	//		cout << node << ",";
-	//	}
-	//	cout << "\b]\n";
-	//}
-	cout << "Output (null stripped): " << stringify_breadth_first_search(gen_res) << "\n\n";
+	cout << "Input btree root (null stripped):\t" << btree_root1_null_stripped << '\n';
 
-	cout << "Input btree root: " << btree_root2 << '\n';
+	gen_res = breadth_first_gen_null_stripped(res);
+	expected_output = "[[3],[9,20],[15,7],[2,4,6]]";
+	output = stringify_breadth_first_search(gen_res);
+	cout << "Expected output:\t" << expected_output << "\nActual output:\t\t" << output << "\n" << "Match expected output:\t" << (output == expected_output ? "True" : "False") << "\n\n";
+
+
+	// Test 3: expected output = [[1]]
+	string btree_root2 = "[1]";
 	res = tokenize_btree(btree_root2);
-	gen_res = breadth_first_gen_null_stripped(res);
-	cout << "Output: " << stringify_breadth_first_search(gen_res) << "\n\n";
+	cout << "Input btree root:\t" << btree_root2 << '\n';
 
-	cout << "Input btree root: " << btree_root3 << '\n';
+	gen_res = breadth_first_gen(res);
+	expected_output = "[[1]]";
+	output = stringify_breadth_first_search(gen_res);
+	cout << "Expected output:\t" << expected_output << "\nActual output:\t\t" << output << "\n" << "Match expected output:\t" << (output == expected_output ? "True" : "False") << "\n\n";
+
+
+	// Test 4: expected output = []
+	string btree_root3 = "[]";
 	res = tokenize_btree(btree_root3);
-	gen_res = breadth_first_gen_null_stripped(res);
-	cout << "Output: " << stringify_breadth_first_search(gen_res) << "\n\n";
+	cout << "Input btree root:\t" << btree_root3 << '\n';
+
+	gen_res = breadth_first_gen(res);
+	expected_output = "[]";
+	output = stringify_breadth_first_search(gen_res);
+	cout << "Expected output:\t" << expected_output << "\nActual output:\t\t" << output << "\n" << "Match expected output:\t" << (output == expected_output ? "True" : "False") << "\n\n";
 }
 
